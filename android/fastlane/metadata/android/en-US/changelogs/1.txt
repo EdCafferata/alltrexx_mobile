@@ -1,0 +1,1 @@
+First Android version of Alltrexx Mobile: share your live position on alltrexx.live, with map layers per type, an offline queue and Delete my data.

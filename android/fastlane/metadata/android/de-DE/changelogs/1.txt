@@ -1,0 +1,1 @@
+Erste Android-Version von Alltrexx Mobile: Teile deinen Live-Standort auf alltrexx.live, mit Kartenebenen je Typ, Offline-Warteschlange und „Meine Daten löschen“.
