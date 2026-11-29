@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Geen tracker-sleutels of positielogboek in back-ups: die horen bij dit toestel.
+     Alleen de kaartinstellingen, en dan alleen versleuteld. -->
+<full-backup-content>
+    <include domain="sharedpref" path="instellingen.xml" requireFlags="clientSideEncryption" />
+</full-backup-content>

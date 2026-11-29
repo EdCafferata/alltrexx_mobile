@@ -33,6 +33,17 @@ Alltrexx Mobile — iOS/Android mobiele app voor het Alltrexx platform.
   `POST /api/mobiel/positie` {token, lat, lon, snelheid?, koers?} (beide al gebouwd
   in alltrexx_live, zie project_alltrexx_live-geheugen)
 
+## Android (sinds 29 nov 2026)
+Map `android/`: Kotlin + Jetpack Compose, package `info.cafferata.alltrexx`, minSdk 26. Zelfde functies als iOS:
+onboarding → typeselectie (naam) → Status / Tracking / Live kaart, instellingen (OWM/OpenAIP-sleutels, neerslag),
+fooien (Play Billing, dezelfde 3 product-id's), 'Verwijder mijn gegevens' (wist ook op de server via /api/mobiel/verwijder).
+- Live delen = foreground service (type location) met vaste melding + Stop-knop; géén achtergrondlocatie-toestemming.
+  Play Console: bij indienen de foreground-service-declaratie (locatie, door gebruiker gestart) invullen.
+- Tokens versleuteld (AES-GCM, Android Keystore), niet in back-ups. Positielogboek als JSON in filesDir (offline-wachtrij).
+- Teksten: `python3 android/tools/maak_strings.py` genereert strings.xml (nl/en/de/fr/es) uit `Localizable.xcstrings`.
+- Bouwen: `cd android && ./gradlew :app:bundleRelease` (signing via `ALLTREXX_*` in `~/.gradle/gradle.properties`).
+- Live kaart = WebView van alltrexx.live; WebView moet MATCH_PARENT zijn, anders is 100vh = 0 en blijft de kaart leeg.
+
 ## Kernbestanden
 | Bestand | Inhoud |
 |---|---|
