@@ -117,12 +117,12 @@ object Opslag {
         return gen.generateKey()
     }
 
-    private fun versleutel(tekst: String): String {
+    internal fun versleutel(tekst: String): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, sleutel()) }
         return Base64.encodeToString(c.iv + c.doFinal(tekst.toByteArray()), Base64.NO_WRAP)
     }
 
-    private fun ontsleutel(opgeslagen: String): String? = runCatching {
+    internal fun ontsleutel(opgeslagen: String): String? = runCatching {
         val data = Base64.decode(opgeslagen, Base64.NO_WRAP)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, sleutel(), GCMParameterSpec(128, data, 0, 12))
@@ -130,8 +130,16 @@ object Opslag {
     }.getOrNull()
 }
 
-/** Optionele kaartsleutels en weergave-instellingen (gaan wél versleuteld mee in back-ups). */
+/**
+ * Optionele kaartsleutels en weergave-instellingen.
+ * De API-sleutels (OpenWeatherMap, OpenAIP) staan versleuteld met dezelfde Keystore-sleutel als de tokens.
+ * Die Keystore-sleutel verlaat het toestel niet: na een back-up-herstel of toestelwissel zijn de
+ * versleutelde waarden onleesbaar en worden ze weggegooid (opnieuw invoeren). De overige instellingen
+ * gaan gewoon mee in de (versleutelde) back-up.
+ */
 object Instellingen {
+    private const val OWM = "owm-v"          // versleuteld; "owm" was de oude, onversleutelde sleutel
+    private const val OPENAIP = "openaip-v"  // idem voor "openaip"
     private lateinit var p: SharedPreferences
     var owmSleutel by mutableStateOf<String?>(null); private set
     var openAipSleutel by mutableStateOf<String?>(null); private set
@@ -140,20 +148,36 @@ object Instellingen {
     fun init(context: Context) {
         if (::p.isInitialized) return
         p = context.applicationContext.getSharedPreferences("instellingen", Context.MODE_PRIVATE)
-        owmSleutel = p.getString("owm", null)
-        openAipSleutel = p.getString("openaip", null)
-        neerslagStandaard = p.getBoolean("neerslag-standaard", false)
+        migreer("owm", OWM)
+        migreer("openaip", OPENAIP)
+        owmSleutel = lees(OWM)
+        openAipSleutel = lees(OPENAIP)
+        neerslagStandaard = p.getBoolean("neerslag-standaard", false) && owmSleutel != null
     }
+
+    /** Oude onversleutelde waarde versleuteld overzetten en de platte tekst wissen. */
+    private fun migreer(oud: String, nieuw: String) {
+        val plat = p.getString(oud, null) ?: return
+        p.edit().remove(oud).apply { if (!p.contains(nieuw)) putString(nieuw, Opslag.versleutel(plat)) }.apply()
+    }
+
+    private fun lees(sleutel: String): String? {
+        val opgeslagen = p.getString(sleutel, null) ?: return null
+        return Opslag.ontsleutel(opgeslagen) ?: run { p.edit().remove(sleutel).apply(); null }   // onleesbaar (bv. na herstel)
+    }
+
+    private fun bewaar(sleutel: String, waarde: String?) =
+        p.edit().apply { if (waarde == null) remove(sleutel) else putString(sleutel, Opslag.versleutel(waarde)) }.apply()
 
     fun zetOwm(s: String?) {
         owmSleutel = s?.trim()?.ifEmpty { null }
-        p.edit().putString("owm", owmSleutel).apply()
+        bewaar(OWM, owmSleutel)
         if (owmSleutel == null) zetNeerslagStandaard(false)
     }
 
     fun zetOpenAip(s: String?) {
         openAipSleutel = s?.trim()?.ifEmpty { null }
-        p.edit().putString("openaip", openAipSleutel).apply()
+        bewaar(OPENAIP, openAipSleutel)
     }
 
     fun zetNeerslagStandaard(aan: Boolean) {
