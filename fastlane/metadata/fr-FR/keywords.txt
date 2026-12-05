@@ -1,0 +1,1 @@
+gps,direct,traceur,position,partager,carte,bateau,vélo,voiture,train,avion,suivre,itinéraire

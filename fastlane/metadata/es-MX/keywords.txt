@@ -1,0 +1,1 @@
+gps,en vivo,rastreador,ubicación,compartir,mapa,barco,bicicleta,auto,tren,avión,seguir,ruta

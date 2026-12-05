@@ -1,0 +1,1 @@
+gps,directo,localizador,ubicación,compartir,mapa,barco,bici,coche,tren,avión,seguir,ruta

@@ -1,0 +1,1 @@
+gps,live,localizzatore,posizione,condividi,mappa,barca,bici,auto,treno,aereo,segui,percorso

@@ -1,0 +1,23 @@
+O Alltrexx Mobile transforma seu celular em um rastreador de localização ao vivo. Escolha o que você é — pessoa, barco, bicicleta, carro, trem ou avião — e sua posição é compartilhada ao vivo no alltrexx.live, para que amigos, família ou sua tripulação acompanhem você no mapa em tempo real.
+
+Grátis e simples
+- Sem assinatura e sem conta: escolha um nome para o seu rastreador e pronto
+- Sua posição aparece no alltrexx.live em poucos segundos
+
+Feito para acompanhar ao vivo
+- Atualizações quase em tempo real, também com o app em segundo plano
+- Uma fila offline inteligente cobre falhas de sinal e se atualiza automaticamente
+- Economiza bateria: a precisão do GPS e a frequência de atualização se adaptam à sua velocidade, parado quase não gasta energia
+- Continua rastreando após reiniciar graças ao monitoramento de mudanças significativas de localização
+
+Mapas que combinam com sua jornada
+- Seu próprio mapa ao vivo com a rota compartilhada nesta sessão
+- Camadas por categoria, como no mapa web do alltrexx.live: sinalização náutica para barcos, rotas de ciclismo e trilhas, ferrovias para trens e uma camada aeronáutica para aviões
+- Camadas opcionais de precipitação (OpenWeatherMap) e de espaço aéreo com uma chave gratuita
+
+Seus dados, sob seu controle
+- Apenas sua posição e o nome que você escolher são compartilhados
+- Exclua seu rastreador e todos os dados locais pelo app a qualquer momento
+- Sem rastreamento de terceiros e sem publicidade
+
+Toque no botão ao vivo para ir direto até você no alltrexx.live.
