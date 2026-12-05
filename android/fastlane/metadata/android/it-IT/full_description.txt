@@ -1,0 +1,23 @@
+Alltrexx Mobile trasforma il tuo telefono in un localizzatore in tempo reale. Scegli cosa sei — persona, barca, bici, auto, treno o aereo — e la tua posizione viene condivisa dal vivo su alltrexx.live, così amici, famiglia o il tuo equipaggio possono seguirti sulla mappa in tempo reale.
+
+Gratis e semplice
+- Nessun abbonamento e nessun account: scegli un nome per il tuo localizzatore e parti
+- La tua posizione compare su alltrexx.live in pochi secondi
+
+Pensato per seguire dal vivo
+- Aggiornamenti quasi in tempo reale, anche con l'app in background
+- Una coda offline intelligente copre i buchi di copertura e si rimette in pari automaticamente
+- Rispetta la batteria: precisione GPS e frequenza di aggiornamento si adattano alla tua velocità, da fermo il consumo è minimo
+- Una notifica permanente mostra sempre che la tua posizione è condivisa, con un pulsante Stop
+
+Mappe adatte al tuo viaggio
+- La tua mappa dal vivo con il percorso condiviso in questa sessione
+- Livelli per categoria, come sulla mappa web di alltrexx.live: segnalamenti marittimi per le barche, percorsi ciclabili ed escursionistici, ferrovie per i treni e un livello aeronautico per gli aerei
+- Livelli opzionali di precipitazioni (OpenWeatherMap) e di spazio aereo con una chiave gratuita
+
+I tuoi dati, sotto il tuo controllo
+- Vengono condivisi solo la tua posizione e il nome che scegli
+- Elimina il tuo localizzatore e tutti i dati locali dall'app in qualsiasi momento
+- Nessun tracciamento di terze parti e nessuna pubblicità
+
+Tocca il pulsante live per andare direttamente alla tua posizione su alltrexx.live.

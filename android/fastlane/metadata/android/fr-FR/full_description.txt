@@ -1,0 +1,23 @@
+Alltrexx Mobile transforme votre téléphone en traceur de position en direct. Choisissez ce que vous êtes — personne, bateau, vélo, voiture, train ou avion — et votre position est partagée en direct sur alltrexx.live, pour que vos amis, votre famille ou votre équipage puissent vous suivre sur la carte en temps réel.
+
+Gratuit et simple
+- Sans abonnement ni compte : choisissez un nom pour votre traceur et c'est parti
+- Votre position apparaît sur alltrexx.live en quelques secondes
+
+Conçu pour le suivi en direct
+- Mises à jour quasi en temps réel, y compris lorsque l'app tourne en arrière-plan
+- Une file d'attente hors ligne intelligente comble les zones sans réseau et rattrape automatiquement le retard
+- Économe en batterie : la précision GPS et la fréquence de mise à jour s'adaptent à votre vitesse, à l'arrêt la consommation est quasi nulle
+- Une notification permanente indique toujours que votre position est partagée, avec un bouton Arrêter
+
+Des cartes adaptées à votre trajet
+- Votre propre carte en direct avec l'itinéraire partagé pendant cette session
+- Des couches selon la catégorie, comme sur la carte web alltrexx.live : balisage maritime pour les bateaux, itinéraires vélo et randonnée, voies ferrées pour les trains et une couche aéronautique pour les avions
+- Couches optionnelles de précipitations (OpenWeatherMap) et d'espace aérien avec une clé gratuite
+
+Vos données, sous votre contrôle
+- Seuls votre position et le nom que vous choisissez sont partagés
+- Supprimez votre traceur et toutes les données locales depuis l'app à tout moment
+- Aucun pistage tiers et aucune publicité
+
+Touchez le bouton direct pour vous retrouver directement sur alltrexx.live.
