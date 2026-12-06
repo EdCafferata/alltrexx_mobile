@@ -17,6 +17,8 @@ locatie-tracking (throttled elke 15s), en een tabbar met drie schermen:
 Zie `CLAUDE.md` voor de volledige feature-status en backlog (fastlane-metadata en
 achtergrond-test op toestel staan nog open).
 
+**Android:** een Kotlin/Compose-poort (zelfde functies) staat in `android/` — nog niet in Google Play.
+
 ## Eigenaar
 - **Ed Cafferata** (edcafferata@icloud.com)
 - **Ondersteund door:** The IT Crowd
