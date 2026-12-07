@@ -1,1 +1,1 @@
-gps,live,tracker,locatie,delen,kaart,boot,fiets,auto,trein,volgen,route,realtime
+kaart,volgen,realtime,route,adsb,ais,vliegtuig,schip,wandelen,hardlopen,vrienden,snelheid,delen
