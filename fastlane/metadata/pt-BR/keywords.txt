@@ -1,1 +1,1 @@
-gps,ao vivo,rastreador,localização,compartilhar,mapa,barco,bike,carro,trem,avião,seguir,rota
+ao vivo,localização,compartilhar,mapa,bike,trem,rota,adsb,ais,voo,navio,trilha,amigos,velocidade

@@ -1,1 +1,1 @@
-gps,live,tracker,location,share,map,boat,bike,car,train,plane,follow,realtime,route
+map,train,follow,realtime,route,adsb,ais,flight,vessel,ship,hike,run,friends,trip,speed

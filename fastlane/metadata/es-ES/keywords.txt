@@ -1,1 +1,1 @@
-gps,directo,localizador,ubicación,compartir,mapa,barco,bici,coche,tren,avión,seguir,ruta
+directo,localizador,ubicación,compartir,mapa,bici,tren,ruta,adsb,ais,vuelo,senderismo,amigos

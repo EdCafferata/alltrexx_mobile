@@ -1,1 +1,1 @@
-gps,live,tracker,standort,teilen,karte,boot,fahrrad,auto,zug,folgen,route,echtzeit
+standort,teilen,karte,fahrrad,zug,folgen,route,echtzeit,adsb,ais,flug,schiff,wandern,freunde
