@@ -16,6 +16,10 @@ final class LiveKaartViewController: UIViewController {
         if let type = TrackerOpslag.type {
             urlStr += "/?laag=\(type.webPreset)&types=\(type.rawValue)"
         }
+        // Eigen tracker meegeven: de site springt er dan naartoe en selecteert hem (alltrexx_live#26).
+        if let id = TrackerOpslag.trackerId, UserDefaults.standard.string(forKey: "screenshot-centrum") == nil {
+            urlStr += (urlStr.contains("?") ? "&" : "/?") + "tracker=\(id)"
+        }
         // Alleen voor store-screenshots (startargument `-screenshot-centrum "lat,lon,z"`):
         // vaste kaartuitsnede i.p.v. de eigen locatie. Zonder argument geen effect.
         if let centrum = UserDefaults.standard.string(forKey: "screenshot-centrum") {

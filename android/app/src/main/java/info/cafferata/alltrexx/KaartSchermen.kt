@@ -223,7 +223,10 @@ private fun Neerslaglegenda(modifier: Modifier) {
 @Composable
 fun LiveKaartScherm(modifier: Modifier) {
     val type = Opslag.type
-    val url = "https://alltrexx.live" + (type?.let { "/?laag=${it.webPreset}&types=${it.code}" } ?: "")
+    // Eigen tracker meegeven: de site springt er dan naartoe en selecteert hem (alltrexx_live#26).
+    val url = "https://alltrexx.live" + (type?.let { t ->
+        "/?laag=${t.webPreset}&types=${t.code}" + (Opslag.trackerId?.let { "&tracker=$it" } ?: "")
+    } ?: "")
     AndroidView({ c ->
         WebView(c).apply {
             settings.javaScriptEnabled = true
