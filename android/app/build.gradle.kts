@@ -62,6 +62,12 @@ dependencies {
     // Fooien (verbruiksartikelen) via Google Play.
     implementation("com.android.billingclient:billing-ktx:8.0.0")
 
+    // Play Billing trekt via com.google.android.gms:play-services-base het oude
+    // androidx.fragment 1.0.0/1.1.0 mee, dat Play Console als verouderde SDK meldt.
+    // Gradle kiest de hoogste versie, dus deze regel laat de app fragment 1.9.0 bundelen.
+    // De app is Compose (+ WebView) en gebruikt zelf geen fragments.
+    implementation("androidx.fragment:fragment:1.9.0")
+
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
