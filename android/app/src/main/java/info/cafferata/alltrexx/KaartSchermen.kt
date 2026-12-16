@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -204,6 +205,7 @@ private fun windIcoon(context: android.content.Context, richting: Double, kn: Do
 
 @Composable
 private fun Neerslaglegenda(modifier: Modifier) {
+    val taal = LocalConfiguration.current.locales[0].language
     val rijen = listOf("0.1 mm/u" to Color(0x66A0C8F0), "0.5 mm/u" to Color(0xFF78A0F0), "2 mm/u" to Color(0xFF5064E6),
         "10 mm/u" to Color(0xFF3C28BE), "50+ mm/u" to Color(0xFF8C0096))
     Column(modifier.background(Color(0xA6000000), RoundedCornerShape(10.dp)).padding(8.dp),
@@ -212,7 +214,7 @@ private fun Neerslaglegenda(modifier: Modifier) {
         rijen.forEach { (t, k) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(12.dp).background(k, RoundedCornerShape(3.dp)))
-                Text(" " + t.replace("mm/u", if (Locale.getDefault().language == "nl") "mm/u" else "mm/h"), color = Color.White, fontSize = 10.sp)
+                Text(" " + t.replace("mm/u", if (taal == "nl") "mm/u" else "mm/h"), color = Color.White, fontSize = 10.sp)
             }
         }
     }

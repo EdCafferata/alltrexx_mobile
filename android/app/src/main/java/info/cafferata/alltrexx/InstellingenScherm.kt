@@ -3,6 +3,7 @@ package info.cafferata.alltrexx
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +94,7 @@ fun InstellingenScherm(onSluit: () -> Unit) {
                 }
 
                 val info = context.packageManager.getPackageInfo(context.packageName, 0)
-                Text(stringResource(R.string.versie, info.versionName ?: "?", info.longVersionCode.toInt()),
+                Text(stringResource(R.string.versie, info.versionName ?: "?", PackageInfoCompat.getLongVersionCode(info).toInt()),
                     Modifier.fillMaxWidth(), fontSize = 13.sp, color = MaterialTheme.colorScheme.outline,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }

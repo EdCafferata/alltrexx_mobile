@@ -1,5 +1,6 @@
 package info.cafferata.alltrexx
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.Image
@@ -102,6 +103,8 @@ fun TypeSelectieScherm(klaar: () -> Unit) {
             ?: Build.MODEL
     }
 
+    // getString draait hier in een klik-handler/coroutine, niet tijdens compositie.
+    @SuppressLint("LocalContextGetResourceValueCall")
     fun kies(type: TrackerType, naam: String) {
         Opslag.sleutelVoor(type)?.let { (token, id) ->
             Opslag.bewaarNaam(naam, type); Opslag.activeer(type, token, id); klaar(); return
