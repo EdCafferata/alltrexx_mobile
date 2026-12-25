@@ -1,13 +1,10 @@
 import Foundation
 
-/// Houdt alle gelogde posities lokaal bij (bestand in Documents), inclusief of
-/// ze al bevestigd zijn verzonden — zodat `PositieUploader` weet wat nog moet
-/// worden ingehaald, ook na een langere verbindingsonderbreking. Verzonden
-/// posities ouder dan een week worden opgeruimd; onverzonden posities blijven
-/// hoe oud ook altijd bewaard, tot ze alsnog zijn verstuurd.
+/// Houdt de posities die nog verstuurd moeten worden lokaal bij (bestand in
+/// Documents), zodat `PositieUploader` ze ook na een langere verbindingsonderbreking
+/// kan inhalen. Verzonden posities gaan meteen weg; alleen de laatst gelogde blijft
+/// staan, voor het statusscherm (#33).
 enum PositieLogboek {
-    private static let bewaarPeriode: TimeInterval = 7 * 24 * 60 * 60
-
     private static let bestandsURL: URL = {
         let map = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return map.appendingPathComponent("positie-logboek.json")
@@ -42,6 +39,7 @@ enum PositieLogboek {
     static func markeerVerzonden(_ id: UUID) {
         guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
         entries[index].verzonden = true
+        schoonOp()
         bewaar()
     }
 
@@ -52,7 +50,7 @@ enum PositieLogboek {
     }
 
     private static func schoonOp() {
-        let grens = Date().addingTimeInterval(-bewaarPeriode)
-        entries.removeAll { $0.verzonden && $0.tijdstip < grens }
+        let laatsteID = entries.last?.id
+        entries.removeAll { $0.verzonden && $0.id != laatsteID }
     }
 }

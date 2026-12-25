@@ -20,12 +20,11 @@ data class PositieLogEntry(
 )
 
 /**
- * Alle gelogde posities lokaal (bestand in de app-map), inclusief of ze al verzonden zijn — port van
- * PositieLogboek.swift. Verzonden posities ouder dan een week worden opgeruimd; onverzonden blijven
- * bewaard tot ze alsnog zijn verstuurd.
+ * De posities die nog verstuurd moeten worden, lokaal in een bestand in de app-map — port van
+ * PositieLogboek.swift. Verzonden posities gaan meteen weg; alleen de laatst gelogde blijft staan,
+ * voor het statusscherm (#33).
  */
 object PositieLogboek {
-    private const val BEWAAR_MS = 7L * 24 * 60 * 60 * 1000
     private lateinit var bestand: File
     private val entries = mutableListOf<PositieLogEntry>()
 
@@ -66,16 +65,19 @@ object PositieLogboek {
 
     @Synchronized fun voegToe(lat: Double, lon: Double, snelheid: Double?, koers: Double?, hoogte: Double?) {
         entries += PositieLogEntry(lat = lat, lon = lon, snelheid = snelheid, koers = koers, hoogte = hoogte)
-        val grens = System.currentTimeMillis() - BEWAAR_MS
-        entries.removeAll { it.verzonden && it.tijdstip < grens }
-        bewaar(); publiceer()
+        schoonOp(); bewaar(); publiceer()
     }
 
     @Synchronized fun onverzonden(): List<PositieLogEntry> = entries.filter { !it.verzonden }
 
     @Synchronized fun markeerVerzonden(id: String) {
         entries.firstOrNull { it.id == id }?.verzonden = true
-        bewaar(); publiceer()
+        schoonOp(); bewaar(); publiceer()
+    }
+
+    private fun schoonOp() {
+        val laatsteId = entries.lastOrNull()?.id
+        entries.removeAll { it.verzonden && it.id != laatsteId }
     }
 
     @Synchronized fun wisAlles() {
