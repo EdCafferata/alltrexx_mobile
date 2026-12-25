@@ -106,12 +106,6 @@ final class TypeSelectieViewController: UIViewController {
     }
 
     private func vraagNaamEnKies(_ type: TrackerType) {
-        // Al eerder een sleutel voor dit type aangemaakt? Direct hergebruiken —
-        // geen naam-prompt en geen nieuwe server-aanvraag.
-        if TrackerOpslag.sleutelVoor(type) != nil {
-            kiesType(type, naam: TrackerOpslag.laatsteNaam(voor: type) ?? UIDevice.current.name)
-            return
-        }
         let voorstel = TrackerOpslag.laatsteNaam(voor: type) ?? UIDevice.current.name
 
         let alert = UIAlertController(
@@ -134,13 +128,21 @@ final class TypeSelectieViewController: UIViewController {
     private func kiesType(_ type: TrackerType, naam: String) {
         // Bestaat er al een sleutel voor dit type? Hergebruik 'm i.p.v. een nieuwe aan te vragen.
         if let bestaand = TrackerOpslag.sleutelVoor(type) {
-            TrackerOpslag.token = bestaand.token
-            TrackerOpslag.trackerId = bestaand.trackerId > 0 ? bestaand.trackerId : nil
-            TrackerOpslag.type = type
-            TrackerOpslag.trackingActief = true
-            TrackerOpslag.bewaarNaam(naam, voor: type)
-            view.window?.rootViewController = HoofdTabBarController()
-            LocatieManager.shared.start()
+            guard naam != TrackerOpslag.laatsteNaam(voor: type) else {
+                activeer(type, naam: naam, token: bestaand.token, trackerId: bestaand.trackerId)
+                return
+            }
+            activityIndicator.startAnimating()
+            AlltrexxAPI.wijzigNaam(token: bestaand.token, naam: naam) { [weak self] result in
+                guard let self = self else { return }
+                self.activityIndicator.stopAnimating()
+                switch result {
+                case .success:
+                    self.activeer(type, naam: naam, token: bestaand.token, trackerId: bestaand.trackerId)
+                case .failure(let error):
+                    self.toonMelding(titel: String(localized: "Mislukt"), tekst: error.localizedDescription)
+                }
+            }
             return
         }
 
@@ -152,18 +154,22 @@ final class TypeSelectieViewController: UIViewController {
 
             switch result {
             case .success(let sleutel):
-                TrackerOpslag.token = sleutel.token
-                TrackerOpslag.trackerId = sleutel.id
-                TrackerOpslag.type = type
-                TrackerOpslag.trackingActief = true
-                TrackerOpslag.bewaarNaam(naam, voor: type)
                 TrackerOpslag.bewaarSleutel(token: sleutel.token, trackerId: sleutel.id, voor: type)
-                self.view.window?.rootViewController = HoofdTabBarController()
-                LocatieManager.shared.start()
+                self.activeer(type, naam: naam, token: sleutel.token, trackerId: sleutel.id)
             case .failure(let error):
                 self.toonMelding(titel: String(localized: "Mislukt"), tekst: String(localized: "Kon geen sleutel aanmaken: \(error.localizedDescription)"))
             }
         }
+    }
+
+    private func activeer(_ type: TrackerType, naam: String, token: String, trackerId: Int) {
+        TrackerOpslag.token = token
+        TrackerOpslag.trackerId = trackerId > 0 ? trackerId : nil
+        TrackerOpslag.type = type
+        TrackerOpslag.trackingActief = true
+        TrackerOpslag.bewaarNaam(naam, voor: type)
+        view.window?.rootViewController = HoofdTabBarController()
+        LocatieManager.shared.start()
     }
 
     private func toonMelding(titel: String, tekst: String) {

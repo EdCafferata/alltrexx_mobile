@@ -46,6 +46,13 @@ object AlltrexxApi {
         if (code !in 200..299) throw ApiFout.Server("status $code")
     }
 
+    /** Wijzigt de naam waaronder deze tracker op de kaart staat. */
+    fun wijzigNaam(token: String, naam: String) {
+        val (code, _) = post("/api/mobiel/naam", JSONObject().put("token", token).put("naam", naam))
+        if (code == 403) throw ApiFout.TokenGeweigerd
+        if (code !in 200..299) throw ApiFout.Server("status $code")
+    }
+
     /** Verwijdert tracker + alle posities op de server (alleen de token-houder kan dat). true = gelukt of al weg. */
     fun verwijderTracker(token: String): Boolean = runCatching {
         val (code, _) = post("/api/mobiel/verwijder", JSONObject().put("token", token))

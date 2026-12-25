@@ -106,6 +106,27 @@ enum AlltrexxAPI {
         }.resume()
     }
 
+    /// POST /api/mobiel/naam {token, naam}: wijzigt de naam waaronder deze tracker op de kaart staat.
+    static func wijzigNaam(token: String, naam: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        var request = URLRequest(url: basisURL.appendingPathComponent("/api/mobiel/naam"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["token": token, "naam": naam])
+
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let resultaat: Result<Void, Error>
+            if let error = error {
+                resultaat = .failure(error)
+            } else if (200...299).contains(status) {
+                resultaat = .success(())
+            } else {
+                resultaat = .failure(status == 403 ? AlltrexxAPIError.tokenGeweigerd : AlltrexxAPIError.server("status \(status)"))
+            }
+            DispatchQueue.main.async { completion(resultaat) }
+        }.resume()
+    }
+
     /// Verwijdert alle trackers van dit toestel met hun posities op de server.
     /// `true` als de server alles heeft bevestigd; opnieuw proberen kan altijd.
     static func verwijderTrackers(tokens: Set<String>, completion: @escaping (Bool) -> Void) {

@@ -106,19 +106,24 @@ fun TypeSelectieScherm(klaar: () -> Unit) {
     // getString draait hier in een klik-handler/coroutine, niet tijdens compositie.
     @SuppressLint("LocalContextGetResourceValueCall")
     fun kies(type: TrackerType, naam: String) {
-        Opslag.sleutelVoor(type)?.let { (token, id) ->
-            Opslag.bewaarNaam(naam, type); Opslag.activeer(type, token, id); klaar(); return
+        val bestaand = Opslag.sleutelVoor(type)
+        if (bestaand != null && naam == Opslag.laatsteNaam(type)) {
+            Opslag.activeer(type, bestaand.first, bestaand.second); klaar(); return
         }
         bezig = true
         scope.launch {
             try {
-                val s = withContext(Dispatchers.IO) { AlltrexxApi.maakSleutel(naam, type) }
+                val (token, id) = withContext(Dispatchers.IO) {
+                    bestaand?.also { AlltrexxApi.wijzigNaam(it.first, naam) }
+                        ?: AlltrexxApi.maakSleutel(naam, type).let { it.token to it.id }
+                }
                 Opslag.bewaarNaam(naam, type)
-                Opslag.bewaarSleutel(s.token, s.id, type)
-                Opslag.activeer(type, s.token, s.id)
+                if (bestaand == null) Opslag.bewaarSleutel(token, id, type)
+                Opslag.activeer(type, token, id)
                 klaar()
             } catch (e: Exception) {
-                fout = context.getString(R.string.sleutel_mislukt, foutTekst(context, e))
+                fout = if (bestaand != null) foutTekst(context, e)
+                    else context.getString(R.string.sleutel_mislukt, foutTekst(context, e))
             } finally {
                 bezig = false
             }
@@ -137,10 +142,7 @@ fun TypeSelectieScherm(klaar: () -> Unit) {
         TrackerType.entries.forEach { type ->
             val isActief = Opslag.heeftSleutel && Opslag.type == type
             Button(
-                {
-                    if (Opslag.sleutelVoor(type) != null) kies(type, Opslag.laatsteNaam(type) ?: toestelNaam)
-                    else vraagNaamVoor = type
-                },
+                { vraagNaamVoor = type },
                 Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 enabled = !bezig,
                 shape = RoundedCornerShape(14.dp),
