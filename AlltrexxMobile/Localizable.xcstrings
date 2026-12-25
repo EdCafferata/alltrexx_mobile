@@ -2517,6 +2517,74 @@
           }
         }
       }
+    },
+    "Verwijderen niet gelukt": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijderen niet gelukt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletion failed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen fehlgeschlagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la suppression"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo borrar"
+          }
+        }
+      }
+    },
+    "Niet alles kon op alltrexx.live worden verwijderd. De tracking is gestopt. Controleer je verbinding en probeer het opnieuw.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet alles kon op alltrexx.live worden verwijderd. De tracking is gestopt. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not everything could be deleted from alltrexx.live. Tracking has stopped. Check your connection and try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf alltrexx.live konnte nicht alles gelöscht werden. Das Tracking ist gestoppt. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout n'a pas pu être supprimé sur alltrexx.live. Le suivi est arrêté. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo borrar todo en alltrexx.live. El seguimiento se ha detenido. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
     }
   }
 }

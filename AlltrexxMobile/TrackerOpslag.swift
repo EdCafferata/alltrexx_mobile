@@ -134,6 +134,12 @@ enum TrackerOpslag {
         UserDefaults.standard.set(ids, forKey: trackerIdPerTypeKey)
     }
 
+    /// Alle sleutels van dit toestel (huidig + per type), om ze bij 'Verwijder mijn gegevens' op de server te wissen.
+    static var alleTokens: Set<String> {
+        let perType: [String: String] = SleutelKluis.lees(tokenPerTypeKey) ?? [:]
+        return Set(perType.values).union([token].compactMap { $0 }).filter { !$0.isEmpty }
+    }
+
     /// Wist alle lokaal bewaarde trackergegevens (voor 'Verwijder mijn gegevens').
     static func wisAlles() {
         let defaults = UserDefaults.standard

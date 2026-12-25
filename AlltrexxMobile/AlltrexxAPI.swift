@@ -106,10 +106,23 @@ enum AlltrexxAPI {
         }.resume()
     }
 
-    /// Best-effort: vraagt de server deze tracker en zijn gegevens te verwijderen
-    /// (voor 'Verwijder mijn gegevens' in de app). Vereist een backend-endpoint
-    /// (alltrexx_live #25: POST /api/mobiel/verwijder {token}); zolang dat er niet
-    /// is faalt deze call netjes en wist de app de gegevens alleen lokaal.
+    /// Verwijdert alle trackers van dit toestel met hun posities op de server.
+    /// `true` als de server alles heeft bevestigd; opnieuw proberen kan altijd.
+    static func verwijderTrackers(tokens: Set<String>, completion: @escaping (Bool) -> Void) {
+        let groep = DispatchGroup()
+        var alles = true
+        for token in tokens {
+            groep.enter()
+            verwijderTracker(token: token) { result in  // komt terug op de main queue
+                if case .failure = result { alles = false }
+                groep.leave()
+            }
+        }
+        groep.notify(queue: .main) { completion(alles) }
+    }
+
+    /// POST /api/mobiel/verwijder {token}: wist deze tracker en zijn posities.
+    /// 403 betekent dat de server de sleutel niet (meer) kent: al weg.
     static func verwijderTracker(token: String, completion: @escaping (Result<Void, Error>) -> Void) {
         var request = URLRequest(url: basisURL.appendingPathComponent("/api/mobiel/verwijder"))
         request.httpMethod = "POST"
@@ -121,7 +134,7 @@ enum AlltrexxAPI {
                 DispatchQueue.main.async { completion(.failure(error)) }
                 return
             }
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) || http.statusCode == 403 else {
                 DispatchQueue.main.async { completion(.failure(AlltrexxAPIError.server("verwijderen niet beschikbaar"))) }
                 return
             }

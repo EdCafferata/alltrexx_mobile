@@ -176,12 +176,30 @@ final class StatusViewController: UIViewController {
 
     private func verwijderDefinitief() {
         LocatieManager.shared.stop()
-        if let token = TrackerOpslag.token {
-            AlltrexxAPI.verwijderTracker(token: token) { _ in }  // best-effort serverkant (backend #25)
+        TrackerOpslag.trackingActief = false
+        werkStatusBij()
+        view.isUserInteractionEnabled = false
+        // Pas lokaal wissen na bevestiging: zonder de sleutels is de tracker op de server niet meer te verwijderen.
+        AlltrexxAPI.verwijderTrackers(tokens: TrackerOpslag.alleTokens) { [weak self] gelukt in
+            self?.view.isUserInteractionEnabled = true
+            guard gelukt else {
+                self?.meldVerwijderenMislukt()
+                return
+            }
+            TrackerOpslag.wisAlles()
+            PositieLogboek.wisAlles()
+            self?.view.window?.rootViewController = TypeSelectieViewController()
         }
-        TrackerOpslag.wisAlles()
-        PositieLogboek.wisAlles()
-        view.window?.rootViewController = TypeSelectieViewController()
+    }
+
+    private func meldVerwijderenMislukt() {
+        let alert = UIAlertController(
+            title: String(localized: "Verwijderen niet gelukt"),
+            message: String(localized: "Niet alles kon op alltrexx.live worden verwijderd. De tracking is gestopt. Controleer je verbinding en probeer het opnieuw."),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 }
 
