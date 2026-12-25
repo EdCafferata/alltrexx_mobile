@@ -1,6 +1,52 @@
 import Foundation
+import Security
 
-/// Bewaart het eigen tracker-token (na typeselectie) lokaal op het toestel.
+/// Sleutels horen niet in UserDefaults: daar staan ze leesbaar in en gaan ze mee in reservekopieën.
+/// `ThisDeviceOnly` houdt ze op dit toestel; `AfterFirstUnlock` omdat tracking ook met vergrendeld scherm doorloopt.
+/// Waarden van oudere app-versies verhuizen bij het lezen (zie `verhuisSleutels`). Weigert de Keychain,
+/// dan blijft de waarde in UserDefaults staan: een sleutel kwijtraken is erger.
+private enum SleutelKluis {
+    private static func zoek(_ key: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: "info.cafferata.alltrexx.sleutels",
+         kSecAttrAccount as String: key]
+    }
+
+    static func lees<Waarde: Codable>(_ key: String) -> Waarde? {
+        if let oud = UserDefaults.standard.object(forKey: key) as? Waarde {
+            bewaar(oud, key)
+            return oud
+        }
+        var vraag = zoek(key)
+        vraag[kSecReturnData as String] = true
+        var antwoord: CFTypeRef?
+        guard SecItemCopyMatching(vraag as CFDictionary, &antwoord) == errSecSuccess,
+              let data = antwoord as? Data else { return nil }
+        return try? JSONDecoder().decode(Waarde.self, from: data)
+    }
+
+    static func bewaar<Waarde: Codable>(_ waarde: Waarde, _ key: String) {
+        guard let data = try? JSONEncoder().encode(waarde) else { return }
+        let inhoud: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        var status = SecItemUpdate(zoek(key) as CFDictionary, inhoud as CFDictionary)
+        if status == errSecItemNotFound {
+            status = SecItemAdd(zoek(key).merging(inhoud) { $1 } as CFDictionary, nil)
+        }
+        if status == errSecSuccess {
+            UserDefaults.standard.removeObject(forKey: key)
+        } else {
+            UserDefaults.standard.set(waarde, forKey: key)
+        }
+    }
+
+    static func wis(_ key: String) {
+        SecItemDelete(zoek(key) as CFDictionary)
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+}
+
+/// Bewaart de gegevens van de eigen tracker lokaal op het toestel; de sleutels zelf in de Keychain.
 enum TrackerOpslag {
     private static let tokenKey = "alltrexx-token"
     private static let typeKey = "alltrexx-type"
@@ -11,9 +57,17 @@ enum TrackerOpslag {
     private static let tokenPerTypeKey = "alltrexx-token-per-type"
     private static let trackerIdPerTypeKey = "alltrexx-tracker-id-per-type"
 
+    /// Bij het starten: sleutels van oudere app-versies meteen naar de Keychain (lezen verhuist ze).
+    static func verhuisSleutels() {
+        _ = token
+        let _: [String: String]? = SleutelKluis.lees(tokenPerTypeKey)
+    }
+
     static var token: String? {
-        get { UserDefaults.standard.string(forKey: tokenKey) }
-        set { UserDefaults.standard.set(newValue, forKey: tokenKey) }
+        get { SleutelKluis.lees(tokenKey) }
+        set {
+            if let newValue { SleutelKluis.bewaar(newValue, tokenKey) } else { SleutelKluis.wis(tokenKey) }
+        }
     }
 
     static var type: TrackerType? {
@@ -45,7 +99,8 @@ enum TrackerOpslag {
         set { UserDefaults.standard.set(newValue, forKey: onboardingGezienKey) }
     }
 
-    static var heeftSleutel: Bool { token != nil }
+    /// Ook het type is nodig: na opnieuw installeren staat de sleutel nog in de Keychain, maar is de keuze weg.
+    static var heeftSleutel: Bool { type != nil && token != nil }
 
     /// Onthoudt per categorie (persoon, boot, ...) de laatst gebruikte naam,
     /// zodat je die terugziet als je later nog eens dezelfde categorie kiest.
@@ -64,16 +119,16 @@ enum TrackerOpslag {
     /// het opnieuw kiezen van datzelfde type dezelfde tracker hergebruikt in plaats van
     /// telkens een nieuwe sleutel bij de server aan te vragen.
     static func sleutelVoor(_ type: TrackerType) -> (token: String, trackerId: Int)? {
-        let tokens = UserDefaults.standard.dictionary(forKey: tokenPerTypeKey) as? [String: String] ?? [:]
+        let tokens: [String: String] = SleutelKluis.lees(tokenPerTypeKey) ?? [:]
         guard let token = tokens[type.rawValue], !token.isEmpty else { return nil }
         let ids = UserDefaults.standard.dictionary(forKey: trackerIdPerTypeKey) as? [String: Int] ?? [:]
         return (token, ids[type.rawValue] ?? 0)
     }
 
     static func bewaarSleutel(token: String, trackerId: Int, voor type: TrackerType) {
-        var tokens = UserDefaults.standard.dictionary(forKey: tokenPerTypeKey) as? [String: String] ?? [:]
+        var tokens: [String: String] = SleutelKluis.lees(tokenPerTypeKey) ?? [:]
         tokens[type.rawValue] = token
-        UserDefaults.standard.set(tokens, forKey: tokenPerTypeKey)
+        SleutelKluis.bewaar(tokens, tokenPerTypeKey)
         var ids = UserDefaults.standard.dictionary(forKey: trackerIdPerTypeKey) as? [String: Int] ?? [:]
         ids[type.rawValue] = trackerId
         UserDefaults.standard.set(ids, forKey: trackerIdPerTypeKey)
@@ -82,8 +137,8 @@ enum TrackerOpslag {
     /// Wist alle lokaal bewaarde trackergegevens (voor 'Verwijder mijn gegevens').
     static func wisAlles() {
         let defaults = UserDefaults.standard
-        [tokenKey, typeKey, trackingActiefKey, naamPerTypeKey, trackerIdKey,
-         tokenPerTypeKey, trackerIdPerTypeKey].forEach {
+        [tokenKey, tokenPerTypeKey].forEach(SleutelKluis.wis)
+        [typeKey, trackingActiefKey, naamPerTypeKey, trackerIdKey, trackerIdPerTypeKey].forEach {
             defaults.removeObject(forKey: $0)
         }
     }
