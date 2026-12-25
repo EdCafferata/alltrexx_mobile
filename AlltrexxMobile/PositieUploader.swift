@@ -19,23 +19,28 @@ enum PositieUploader {
         verstuurOnverzonden()
     }
 
-    /// Verstuurt alle nog niet bevestigde posities; één ronde tegelijk.
+    /// Verstuurt alle nog niet bevestigde posities op volgorde van meten; één ronde tegelijk.
     static func verstuurOnverzonden() {
         guard !bezig, let token = TrackerOpslag.token else { return }
         let wachtrij = PositieLogboek.onverzonden
         guard !wachtrij.isEmpty else { return }
         bezig = true
+        verstuur(wachtrij[...], token: token)
+    }
 
-        let groep = DispatchGroup()
-        for entry in wachtrij {
-            groep.enter()
-            AlltrexxAPI.stuurPositie(token: token, lat: entry.lat, lon: entry.lon, snelheid: entry.snelheid, koers: entry.koers, hoogte: entry.hoogte) { result in
-                if case .success = result {
-                    PositieLogboek.markeerVerzonden(entry.id)
-                }
-                groep.leave()
-            }
+    /// Eén voor één; bij een fout stopt de ronde en blijft de rest in de wachtrij staan.
+    private static func verstuur(_ wachtrij: ArraySlice<PositieLogEntry>, token: String) {
+        guard let entry = wachtrij.first, TrackerOpslag.token == token else {
+            bezig = false
+            return
         }
-        groep.notify(queue: .main) { bezig = false }
+        AlltrexxAPI.stuurPositie(token: token, tijdstip: entry.tijdstip, lat: entry.lat, lon: entry.lon, snelheid: entry.snelheid, koers: entry.koers, hoogte: entry.hoogte) { result in
+            guard case .success = result else {
+                bezig = false
+                return
+            }
+            PositieLogboek.markeerVerzonden(entry.id)
+            verstuur(wachtrij.dropFirst(), token: token)
+        }
     }
 }

@@ -33,13 +33,16 @@ object AlltrexxApi {
         return TrackerSleutel(j.optInt("id"), j.optString("naam", naam), j.optString("type", type.code), token)
     }
 
+    /** Met de meettijd erbij; [PositieLogEntry.snelheid] is in m/s, de server rekent in km/u. */
     fun stuurPositie(token: String, p: PositieLogEntry) {
         val body = JSONObject().put("token", token).put("lat", p.lat).put("lon", p.lon)
-        p.snelheid?.let { body.put("snelheid", it) }
+            .put("tijdstip", p.tijdstip)
+        p.snelheid?.let { body.put("snelheid", it * 3.6) }
         p.koers?.let { body.put("koers", it) }
         p.hoogte?.let { body.put("hoogte", it) }
         val (code, _) = post("/api/mobiel/positie", body)
         if (code == 403) throw ApiFout.TokenGeweigerd
+        if (code == 400) return   // neemt de server nooit aan (bv. ouder dan 7 dagen): niet blijven proberen
         if (code !in 200..299) throw ApiFout.Server("status $code")
     }
 

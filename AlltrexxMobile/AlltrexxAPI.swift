@@ -70,13 +70,16 @@ enum AlltrexxAPI {
         }.resume()
     }
 
-    /// Stuurt de huidige positie van dit toestel naar de server.
-    static func stuurPositie(token: String, lat: Double, lon: Double, snelheid: Double? = nil, koers: Double? = nil, hoogte: Double? = nil, completion: @escaping (Result<Void, Error>) -> Void) {
+    /// Stuurt een gelogde positie van dit toestel naar de server, met de meettijd erbij.
+    /// `snelheid` is in m/s (zoals CoreLocation); de server rekent in km/u.
+    static func stuurPositie(token: String, tijdstip: Date, lat: Double, lon: Double,
+                             snelheid: Double? = nil, koers: Double? = nil, hoogte: Double? = nil, completion: @escaping (Result<Void, Error>) -> Void) {
         var request = URLRequest(url: basisURL.appendingPathComponent("/api/mobiel/positie"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        var body: [String: Any] = ["token": token, "lat": lat, "lon": lon]
-        if let snelheid = snelheid { body["snelheid"] = snelheid }
+        var body: [String: Any] = ["token": token, "lat": lat, "lon": lon,
+                                   "tijdstip": Int64(tijdstip.timeIntervalSince1970 * 1000)]
+        if let snelheid = snelheid { body["snelheid"] = snelheid * 3.6 }
         if let koers = koers { body["koers"] = koers }
         if let hoogte = hoogte { body["hoogte"] = hoogte }
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -94,7 +97,8 @@ enum AlltrexxAPI {
                 DispatchQueue.main.async { completion(.failure(AlltrexxAPIError.tokenGeweigerd)) }
                 return
             }
-            guard (200...299).contains(http.statusCode) else {
+            // 400 = de server neemt deze positie nooit aan (bv. ouder dan 7 dagen): afgehandeld, niet blijven proberen.
+            guard (200...299).contains(http.statusCode) || http.statusCode == 400 else {
                 DispatchQueue.main.async { completion(.failure(AlltrexxAPIError.server("status \(http.statusCode)"))) }
                 return
             }
