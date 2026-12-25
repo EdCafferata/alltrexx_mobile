@@ -119,8 +119,10 @@ fun StatusScherm(modifier: Modifier, naarKaart: () -> Unit, naarLive: () -> Unit
                     scope.launch {
                         // Tracker + posities ook op alltrexx.live wissen (alle sleutels van dit toestel).
                         val gelukt = withContext(Dispatchers.IO) { tokens.map { AlltrexxApi.verwijderTracker(it) }.all { it } }
-                        Opslag.wisAlles(); PositieLogboek.wisAlles(); TrackingService.route.clear()
-                        if (!gelukt) serverWisMislukt = true
+                        // Pas lokaal wissen na bevestiging: zonder de sleutels is de tracker op de server niet meer te verwijderen.
+                        if (gelukt) {
+                            Opslag.wisAlles(); PositieLogboek.wisAlles(); TrackingService.route.clear()
+                        } else serverWisMislukt = true
                     }
                 }) { Text(stringResource(R.string.verwijderen), color = Rood) }
             },
@@ -129,7 +131,7 @@ fun StatusScherm(modifier: Modifier, naarKaart: () -> Unit, naarLive: () -> Unit
     }
     if (serverWisMislukt) {
         AlertDialog(
-            onDismissRequest = { serverWisMislukt = false }, text = { Text(stringResource(R.string.verwijderd_lokaal)) },
+            onDismissRequest = { serverWisMislukt = false }, text = { Text(stringResource(R.string.verwijderen_mislukt)) },
             confirmButton = { TextButton({ serverWisMislukt = false }) { Text("OK") } },
         )
     }

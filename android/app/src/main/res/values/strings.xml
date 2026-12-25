@@ -71,7 +71,7 @@
     <string name="type_vliegtuig">Plane</string>
     <string name="versie">Alltrexx Mobile %1$s (%2$d)</string>
     <string name="verwijder_gegevens">Delete my data</string>
-    <string name="verwijderd_lokaal">Your data was deleted from this device. Deleting on alltrexx.live failed for now; try again later or email us.</string>
+    <string name="verwijderen_mislukt">Not everything could be deleted from alltrexx.live. Tracking has stopped. Check your connection and try again.</string>
     <string name="verwijderen">Delete</string>
     <string name="verwijderen_tekst">This stops tracking and deletes your tracker, key and locally stored positions from this device. This cannot be undone.</string>
     <string name="verwijderen_titel">Delete data?</string>

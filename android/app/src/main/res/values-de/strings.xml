@@ -71,7 +71,7 @@
     <string name="type_vliegtuig">Flugzeug</string>
     <string name="versie">Alltrexx Mobile %1$s (%2$d)</string>
     <string name="verwijder_gegevens">Meine Daten löschen</string>
-    <string name="verwijderd_lokaal">Deine Daten wurden von diesem Gerät gelöscht. Auf alltrexx.live hat das Löschen gerade nicht geklappt; versuche es später erneut oder schreib uns.</string>
+    <string name="verwijderen_mislukt">Auf alltrexx.live konnte nicht alles gelöscht werden. Das Tracking ist gestoppt. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="verwijderen">Löschen</string>
     <string name="verwijderen_tekst">Dadurch wird das Tracking beendet und dein Tracker, Schlüssel und lokal gespeicherte Positionen werden von diesem Gerät gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="verwijderen_titel">Daten löschen?</string>
