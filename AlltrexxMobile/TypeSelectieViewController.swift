@@ -140,6 +140,7 @@ final class TypeSelectieViewController: UIViewController {
             TrackerOpslag.trackingActief = true
             TrackerOpslag.bewaarNaam(naam, voor: type)
             view.window?.rootViewController = HoofdTabBarController()
+            LocatieManager.shared.start()
             return
         }
 
@@ -158,6 +159,7 @@ final class TypeSelectieViewController: UIViewController {
                 TrackerOpslag.bewaarNaam(naam, voor: type)
                 TrackerOpslag.bewaarSleutel(token: sleutel.token, trackerId: sleutel.id, voor: type)
                 self.view.window?.rootViewController = HoofdTabBarController()
+                LocatieManager.shared.start()
             case .failure(let error):
                 self.toonMelding(titel: String(localized: "Mislukt"), tekst: String(localized: "Kon geen sleutel aanmaken: \(error.localizedDescription)"))
             }

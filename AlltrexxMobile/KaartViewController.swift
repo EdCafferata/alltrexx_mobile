@@ -194,10 +194,23 @@ final class KaartViewController: UIViewController {
     // MARK: - Tracking-knop (zelfde status als het Status-scherm)
 
     private func tikStart() {
+        guard !LocatieManager.shared.toestemmingGeweigerd else {
+            toonLocatieUitleg()
+            return
+        }
         let nieuweStatus = !TrackerOpslag.trackingActief
         TrackerOpslag.trackingActief = nieuweStatus
         nieuweStatus ? LocatieManager.shared.start() : LocatieManager.shared.stop()
         werkStartKnopBij()
+    }
+
+    private func toonLocatieUitleg() {
+        let alert = UIAlertController(title: nil, message: LocatieToestemming.uitleg, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "Annuleren"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "Naar instellingen"), style: .default) { _ in
+            LocatieToestemming.openInstellingen()
+        })
+        present(alert, animated: true)
     }
 
     private func werkStartKnopBij() {
@@ -272,6 +285,10 @@ final class KaartViewController: UIViewController {
 }
 
 extension KaartViewController: LocatieWaarnemer {
+    func locatieToestemmingGewijzigd() {
+        werkStartKnopBij()
+    }
+
     func locatieBijgewerkt(_ locatie: CLLocation) {
         let coordinate = locatie.coordinate
         posities.append(coordinate)

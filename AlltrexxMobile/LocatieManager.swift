@@ -16,6 +16,11 @@ final class LocatieManager: NSObject {
 
     private(set) var actief = false
 
+    /// Ook waar als locatievoorzieningen voor het hele toestel uit staan.
+    var toestemmingGeweigerd: Bool {
+        manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted
+    }
+
     private struct ZwakkeWaarnemer {
         weak var waarnemer: LocatieWaarnemer?
     }
@@ -43,6 +48,10 @@ final class LocatieManager: NSObject {
 
     func start() {
         guard !actief else { return }
+        guard !toestemmingGeweigerd else {
+            zetUitWegensWeigering()
+            return
+        }
         actief = true
         #if targetEnvironment(macCatalyst)
         manager.requestWhenInUseAuthorization()
@@ -62,6 +71,13 @@ final class LocatieManager: NSObject {
         manager.stopMonitoringSignificantLocationChanges()
         veiligheidsTimer?.invalidate()
         veiligheidsTimer = nil
+    }
+
+    /// Zonder toestemming wordt er niets gevolgd, dus mag de app ook niet "Tracking actief" tonen.
+    private func zetUitWegensWeigering() {
+        stop()
+        TrackerOpslag.trackingActief = false
+        waarnemers.forEach { $0.waarnemer?.locatieToestemmingGewijzigd() }
     }
 
     /// Flusht de wachtrij ook als er even geen nieuwe locatie binnenkomt
@@ -94,13 +110,14 @@ final class LocatieManager: NSObject {
 
 extension LocatieManager: CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        guard actief else { return }
-        switch manager.authorizationStatus {
-        case .authorizedAlways, .authorizedWhenInUse:
-            manager.startUpdatingLocation()
-        default:
-            break
+        if actief, toestemmingGeweigerd {
+            zetUitWegensWeigering()
+            return
         }
+        if actief, manager.authorizationStatus != .notDetermined {
+            manager.startUpdatingLocation()
+        }
+        waarnemers.forEach { $0.waarnemer?.locatieToestemmingGewijzigd() }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {

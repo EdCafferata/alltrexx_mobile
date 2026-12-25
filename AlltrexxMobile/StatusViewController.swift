@@ -116,8 +116,13 @@ final class StatusViewController: UIViewController {
         naamLabel.text = type.flatMap { TrackerOpslag.laatsteNaam(voor: $0) }
 
         let actief = TrackerOpslag.trackingActief
-        trackingKnop.configuration?.title = actief ? String(localized: "Tracking stoppen") : String(localized: "Tracking starten")
-        trackingKnop.configuration?.baseBackgroundColor = actief ? .systemRed : .systemGreen
+        if LocatieManager.shared.toestemmingGeweigerd {
+            trackingKnop.configuration?.title = String(localized: "Naar instellingen")
+            trackingKnop.configuration?.baseBackgroundColor = .systemOrange
+        } else {
+            trackingKnop.configuration?.title = actief ? String(localized: "Tracking stoppen") : String(localized: "Tracking starten")
+            trackingKnop.configuration?.baseBackgroundColor = actief ? .systemRed : .systemGreen
+        }
         trackingKnop.configuration?.baseForegroundColor = .white
 
         statusLabel.text = statusTekst(actief: actief)
@@ -125,6 +130,9 @@ final class StatusViewController: UIViewController {
 
     private func statusTekst(actief: Bool) -> String {
         var regels: [String] = [actief ? String(localized: "🟢 Tracking actief") : String(localized: "⚪️ Tracking gestopt")]
+        if LocatieManager.shared.toestemmingGeweigerd {
+            regels.append(LocatieToestemming.uitleg)
+        }
 
         if let laatste = PositieLogboek.laatste {
             regels.append(String(localized: "Laatste positie: \(relatieveTijd.localizedString(for: laatste.tijdstip, relativeTo: Date()))"))
@@ -147,6 +155,10 @@ final class StatusViewController: UIViewController {
     }
 
     private func tikTracking() {
+        guard !LocatieManager.shared.toestemmingGeweigerd else {
+            LocatieToestemming.openInstellingen()
+            return
+        }
         let nieuw = !TrackerOpslag.trackingActief
         TrackerOpslag.trackingActief = nieuw
         nieuw ? LocatieManager.shared.start() : LocatieManager.shared.stop()
@@ -206,6 +218,10 @@ final class StatusViewController: UIViewController {
 extension StatusViewController: LocatieWaarnemer {
     func locatieBijgewerkt(_ locatie: CLLocation) {
         laatsteLocatie = locatie
+        werkStatusBij()
+    }
+
+    func locatieToestemmingGewijzigd() {
         werkStatusBij()
     }
 }

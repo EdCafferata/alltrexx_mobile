@@ -2585,6 +2585,74 @@
           }
         }
       }
+    },
+    "Naar instellingen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naar instellingen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open settings"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu den Einstellungen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes"
+          }
+        }
+      }
+    },
+    "Alltrexx Mobile heeft je locatie nodig om je positie live te delen. Geef toestemming in Instellingen.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltrexx Mobile heeft je locatie nodig om je positie live te delen. Geef toestemming in Instellingen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltrexx Mobile needs your location to share your position live. Please allow it in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltrexx Mobile benötigt deinen Standort, um deine Position live zu teilen. Bitte erlaube ihn in den Einstellungen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltrexx Mobile a besoin de votre position pour la partager en direct. Autorisez-la dans les réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltrexx Mobile necesita tu ubicación para compartirla en directo. Permítela en Ajustes."
+          }
+        }
+      }
     }
   }
 }
