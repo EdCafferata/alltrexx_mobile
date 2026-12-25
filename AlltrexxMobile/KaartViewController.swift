@@ -275,6 +275,7 @@ extension KaartViewController: LocatieWaarnemer {
     func locatieBijgewerkt(_ locatie: CLLocation) {
         let coordinate = locatie.coordinate
         posities.append(coordinate)
+        if posities.count > 5000 { posities.removeFirst() }  // zelfde grens als Android
 
         if posities.count > 1 {
             kaart.removeOverlays(kaart.overlays.filter { $0 is MKPolyline })
