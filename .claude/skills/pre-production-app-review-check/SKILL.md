@@ -14,7 +14,7 @@ zelf in; geef een GO/NO-GO. Verzin niets — wat je niet kunt verifiëren, zet j
 ## 0. Welke app/platform?
 De app = **deze repo** (leid naam/bundle-id/platform af uit de projectbestanden: `*.xcodeproj`/Info.plist voor iOS,
 `build.gradle`/`AndroidManifest.xml` + `applicationId` voor Android). Twijfel je? Vraag het Ed.
-ASC-API (iOS): KeyID G389F99P3B, issuer 69a6de7f-a9c3-47e3-e053-5b8c7c11a4d1,
+ASC-API (iOS): KeyID G389F99P3B, issuer in `~/.appstoreconnect/issuer_id`,
 key `~/.appstoreconnect/private_keys/AuthKey_G389F99P3B.p8`; app-id's via `/v1/apps`.
 
 ## 1. Actuele Guidelines + wijzigingen
