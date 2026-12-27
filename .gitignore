@@ -52,3 +52,55 @@ fastlane/README.md
 
 # Lokale build-output (per ongeluk gecommit in 16e344b)
 *.app/
+
+# Geheimen en privégegevens: nooit in de repo
+!.env.example
+!.env.sample
+*.pfx
+*.key
+*.jks
+*.keystore
+keystore.properties
+*service-account*.json
+*wachtwoord*.txt
+*password*.txt
+*credentials*.txt
+*credentials*.json
+*secrets*.txt
+*-codes.txt
+
+# Systeem-, NAS- en tijdelijke bestanden
+._*
+.smbdelete*
+@eaDir/
+\#recycle/
+Thumbs.db
+.idea/
+*.swp
+*~
+*.log
+*.bak
+*.orig
+
+# Xcode en fastlane
+.build/
+.swiftpm/
+*.xcresult
+*.dSYM
+fastlane/Preview.html
+fastlane/test_output/
+fastlane/screenshots_flat/
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+google-services.json
+*.apk
+*.aab
+*.hprof
+
+# Python
+__pycache__/
+*.pyc
+.venv/
