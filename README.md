@@ -14,13 +14,12 @@ locatie-tracking (throttled elke 15s), en een tabbar met drie schermen:
   luchtruim voor vliegtuigen, OpenRailwayMap voor treinen, OpenTopoMap voor wandelen)
 - **Live kaart** — de volledige alltrexx.live-website ingebed
 
-Zie `CLAUDE.md` voor de volledige feature-status en backlog (fastlane-metadata en
-achtergrond-test op toestel staan nog open).
+Zie `CLAUDE.md` voor de volledige feature-status en `RELEASE-1.0.1.md` voor de testpunten die nog open staan.
 
 **Android:** een Kotlin/Compose-poort (zelfde functies) staat in `android/` — nog niet in Google Play.
 
 ## Eigenaar
-- **Ed Cafferata** (edcafferata@icloud.com)
+- **Ed Cafferata** (the-it-crowd@cafferata.info)
 - **Ondersteund door:** The IT Crowd
 
 ## Locatie
